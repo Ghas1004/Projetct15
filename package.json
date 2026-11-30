@@ -1,0 +1,14 @@
+{
+  "name": "loja-do-ze",
+  "version": "1.0.0",
+  "description": "Cadastro de categorias e produtos da Loja do Zé",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  }
+}
