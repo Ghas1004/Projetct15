@@ -94,6 +94,13 @@ const servidor = http.createServer(async (req, res) => {
     const rotaProduto = /^\/api\/produtos\/(\d+)$/.exec(url.pathname);
 
     try {
+        // Diagnóstico: abra /api/saude para ver se o banco está configurado e respondendo.
+        if (url.pathname === '/api/saude' && req.method === 'GET') {
+            const configurada = Boolean(process.env.DATABASE_URL);
+            const teste = configurada ? await executarQueryNeon('SELECT 1 AS ok') : null;
+            return json(res, teste ? 200 : 500, { database_url_definida: configurada, banco_respondeu: teste !== null });
+        }
+
         // Categorias
         if (url.pathname === '/api/categorias' && req.method === 'GET') {
             const linhas = await executarQueryNeon('SELECT * FROM categoria ORDER BY id_categoria');
@@ -167,4 +174,8 @@ const servidor = http.createServer(async (req, res) => {
     }
 });
 
-servidor.listen(PORTA, () => console.log(`Loja do Zé rodando em http://localhost:${PORTA}`));
+// Local: node server.js  |  Vercel: exporta o handler (a Vercel não usa listen).
+if (require.main === module) {
+    servidor.listen(PORTA, () => console.log(`Loja do Zé rodando em http://localhost:${PORTA}`));
+}
+module.exports = (req, res) => servidor.emit('request', req, res);
