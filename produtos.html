@@ -3,50 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro de Produtos - Loja do Zé</title>
-        <link rel="stylesheet" href="style.css">
+    <title>Produtos - Loja do Zé</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Loja do Zé</h1>
-    <p>Cadastro de produtos</p>
-    <p><a href="index.html">Voltar para categorias</a></p>
+    <header class="toldo">
+        <h1>Loja do Zé</h1>
+        <p>Cadastro e gerenciamento de produtos</p>
+    </header>
 
-    <h2 id="titulo-produto">Novo produto</h2>
-    <form id="form-produto">
-        <input type="hidden" id="produto-id">
+    <main class="paginas">
+        <section class="bloco" aria-labelledby="titulo-produto">
+            <h2 id="titulo-produto">Novo produto</h2>
+            <nav>
+                <a href="index.html">Voltar para categorias</a>
+            </nav>
+            <form id="form-produto" class="formulario">
+                <input type="hidden" id="produto-id">
 
-        <p>
-            <label for="categoria">Categoria:</label><br>
-            <select id="categoria" required>
-                <option value="">Carregando categorias...</option>
-            </select>
-        </p>
-        <p>
-            <label for="nome">Nome do produto:</label><br>
-            <input type="text" id="nome" maxlength="100" required>
-        </p>
-        <p>
-            <label for="descricao">Descrição:</label><br>
-            <textarea id="descricao" rows="4" required></textarea>
-        </p>
-        <p>
-            <label for="preco">Preço:</label><br>
-            <input type="number" id="preco" min="0" step="0.01" required>
-        </p>
-        <p>
-            <label for="validade">Data de validade (opcional):</label><br>
-            <input type="date" id="validade">
-        </p>
-        <button type="submit" id="btn-produto">Cadastrar produto</button>
-        <button type="button" id="btn-cancelar-produto" hidden>Cancelar edição</button>
-    </form>
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" required>
+                        <option value="">Carregando categorias...</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="nome">Nome do produto</label>
+                    <input type="text" id="nome" maxlength="100" placeholder="Ex.: Carrinho de controle remoto" required>
+                </div>
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" rows="3" required></textarea>
+                </div>
+                <div class="campo">
+                    <label for="preco">Preço (R$)</label>
+                    <input type="number" id="preco" min="0" step="0.01" required>
+                </div>
+                <div class="campo">
+                    <label for="validade">Data de validade (opcional)</label>
+                    <input type="date" id="validade">
+                </div>
+                <div class="acoes">
+                    <button type="submit" id="btn-produto">Cadastrar produto</button>
+                    <button type="button" id="btn-cancelar-produto" class="secundario" hidden>Cancelar edição</button>
+                </div>
+            </form>
+            <p id="mensagem-produto" class="mensagem" role="status" aria-live="polite"></p>
 
-    <p id="mensagem-produto" role="status" aria-live="polite"></p>
-
-    <h2>Produtos cadastrados</h2>
-    <ul id="lista-produtos">
-        <li>Carregando produtos...</li>
-    </ul>
+            <h2>Produtos cadastrados</h2>
+            <ul id="lista-produtos" class="lista">
+                <li class="vazio">Carregando produtos...</li>
+            </ul>
+        </section>
+    </main>
 
     <script src="app.js"></script>
 </body>
