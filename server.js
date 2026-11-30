@@ -15,7 +15,6 @@ if (fs.existsSync(arquivoEnv)) {
 
 const {
     executarQueryNeon,
-    obterUltimoErro,
     atualizarCategoria,
     excluirCategoriaBanco,
     categoriaExiste,
@@ -99,13 +98,13 @@ const servidor = http.createServer(async (req, res) => {
         if (url.pathname === '/api/saude' && req.method === 'GET') {
             const configurada = Boolean(process.env.DATABASE_URL);
             const teste = configurada ? await executarQueryNeon('SELECT 1 AS ok') : null;
-            return json(res, teste ? 200 : 500, { database_url_definida: configurada, banco_respondeu: teste !== null, motivo: teste ? null : (obterUltimoErro() || 'Variável DATABASE_URL não definida no servidor.') });
+            return json(res, teste ? 200 : 500, { database_url_definida: configurada, banco_respondeu: teste !== null });
         }
 
         // Categorias
         if (url.pathname === '/api/categorias' && req.method === 'GET') {
             const linhas = await executarQueryNeon('SELECT * FROM categoria ORDER BY id_categoria');
-            return linhas === null ? json(res, 500, { erro: `Falha ao consultar categorias. Motivo: ${obterUltimoErro()}` }) : json(res, 200, linhas);
+            return linhas === null ? json(res, 500, { erro: 'Falha ao consultar categorias. Verifique o banco e o arquivo .env.' }) : json(res, 200, linhas);
         }
         if (url.pathname === '/api/categorias' && req.method === 'POST') {
             const corpo = await lerCorpo(req);
@@ -131,7 +130,7 @@ const servidor = http.createServer(async (req, res) => {
         // Produtos
         if (url.pathname === '/api/produtos' && req.method === 'GET') {
             const linhas = await listarProdutos();
-            return linhas === null ? json(res, 500, { erro: `Falha ao consultar produtos. Motivo: ${obterUltimoErro()}` }) : json(res, 200, linhas);
+            return linhas === null ? json(res, 500, { erro: 'Falha ao consultar produtos. Verifique o banco e o arquivo .env.' }) : json(res, 200, linhas);
         }
         if (url.pathname === '/api/produtos' && req.method === 'POST') {
             const corpo = await lerCorpo(req);

@@ -2,18 +2,10 @@ function obterDatabaseUrl() {
     return process.env.DATABASE_URL;
 }
 
-// Guarda o motivo da última falha para facilitar o diagnóstico (nunca inclui a senha).
-let ultimoErro = null;
-function obterUltimoErro() {
-    return ultimoErro;
-}
-
 async function executarQueryNeon(querySQL, parametros = []) {
-    ultimoErro = null;
-    const databaseUrl = (obterDatabaseUrl() || '').trim();
+    const databaseUrl = obterDatabaseUrl();
     if (!databaseUrl) {
-        ultimoErro = 'Variável DATABASE_URL não definida no servidor.';
-        console.error(ultimoErro);
+        console.error('DATABASE_URL não encontrada. Configure o arquivo .env.');
         return null;
     }
 
@@ -22,8 +14,7 @@ async function executarQueryNeon(querySQL, parametros = []) {
         const host = new URL(databaseUrl).host;
         endpoint = `https://${host}/sql`;
     } catch (erro) {
-        ultimoErro = 'DATABASE_URL inválida (confira se é só a URL postgresql://..., sem aspas nem "DATABASE_URL=").';
-        console.error(ultimoErro, erro.message);
+        console.error('DATABASE_URL inválida:', erro.message);
         return null;
     }
 
@@ -39,16 +30,14 @@ async function executarQueryNeon(querySQL, parametros = []) {
 
         if (!resposta.ok) {
             const detalhe = await resposta.text();
-            ultimoErro = `Neon HTTP ${resposta.status}: ${detalhe}`.slice(0, 300).replaceAll(databaseUrl, '[URL]');
-            console.error(ultimoErro);
+            console.error(`Neon HTTP ${resposta.status}: ${detalhe}`);
             return null;
         }
 
         const dados = await resposta.json();
         return dados.rows ?? [];
     } catch (erro) {
-        ultimoErro = `Erro de conexão com o Neon: ${erro.cause?.message || erro.message}`;
-        console.error(ultimoErro);
+        console.error('Erro ao consultar o Neon:', erro);
         return null;
     }
 }
@@ -126,7 +115,6 @@ async function excluirProdutoBanco(id) {
 
 module.exports = {
     executarQueryNeon,
-    obterUltimoErro,
     atualizarCategoria,
     excluirCategoriaBanco,
     categoriaExiste,

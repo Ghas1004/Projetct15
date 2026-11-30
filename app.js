@@ -1,11 +1,40 @@
 function mostrarMensagem(elemento, texto, erro = false) {
     elemento.textContent = texto;
-    elemento.style.color = erro ? 'red' : 'green';
+    elemento.classList.toggle('erro', erro);
 }
 
 function itemVazio(texto) {
     const item = document.createElement('li');
+    item.className = 'vazio';
     item.textContent = texto;
+    return item;
+}
+
+function botaoAcao(texto, classe, aoClicar) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = `pequeno ${classe}`.trim();
+    botao.textContent = texto;
+    botao.addEventListener('click', aoClicar);
+    return botao;
+}
+
+// Linha de lista padrão (igual nas duas páginas): título, detalhe e botões Editar/Excluir.
+function criarItem(titulo, detalhe, botoes) {
+    const item = document.createElement('li');
+    const texto = document.createElement('span');
+    const forte = document.createElement('strong');
+    forte.textContent = titulo;
+    texto.append(forte);
+    if (detalhe) {
+        const pequeno = document.createElement('small');
+        texto.append(document.createElement('br'), pequeno);
+        pequeno.textContent = detalhe;
+    }
+    const acoes = document.createElement('div');
+    acoes.className = 'acoes-registro';
+    acoes.append(...botoes);
+    item.append(texto, acoes);
     return item;
 }
 
@@ -28,24 +57,15 @@ if (listaCategorias) {
             if (!resposta.ok) throw new Error(dados.erro || 'Falha ao carregar categorias.');
             listaCategorias.replaceChildren();
             dados.forEach(categoria => {
-                const item = document.createElement('li');
-                item.append(document.createTextNode(`#${categoria.id_categoria} - ${categoria.descricao} `));
-
-                const editar = document.createElement('button');
-                editar.type = 'button';
-                editar.textContent = 'Editar';
-                editar.addEventListener('click', () => {
+                const editar = botaoAcao('Editar', 'secundario', () => {
                     categoriaId.value = categoria.id_categoria;
                     campoDescricao.value = categoria.descricao;
                     titulo.textContent = `Editar categoria #${categoria.id_categoria}`;
                     botaoSalvar.textContent = 'Salvar';
                     botaoCancelar.hidden = false;
+                    campoDescricao.focus();
                 });
-
-                const excluir = document.createElement('button');
-                excluir.type = 'button';
-                excluir.textContent = 'Excluir';
-                excluir.addEventListener('click', async () => {
+                const excluir = botaoAcao('Excluir', 'perigo', async () => {
                     if (!confirm(`Excluir a categoria "${categoria.descricao}"?`)) return;
                     try {
                         const r = await fetch(`/api/categorias/${categoria.id_categoria}`, { method: 'DELETE' });
@@ -55,8 +75,9 @@ if (listaCategorias) {
                         await carregarCategorias();
                     } catch (e) { mostrarMensagem(mensagem, e.message, true); }
                 });
-                item.append(editar, document.createTextNode(' '), excluir);
-                listaCategorias.appendChild(item);
+                listaCategorias.appendChild(
+                    criarItem(categoria.descricao, `ID: ${categoria.id_categoria}`, [editar, excluir])
+                );
             });
             if (!dados.length) listaCategorias.appendChild(itemVazio('Nenhuma categoria cadastrada.'));
         } catch (erro) {
@@ -137,16 +158,11 @@ if (listaProdutos) {
             if (!resposta.ok) throw new Error(produtos.erro || 'Falha ao carregar produtos.');
             listaProdutos.replaceChildren();
             produtos.forEach(produto => {
-                const item = document.createElement('li');
                 const validade = produto.validade ? String(produto.validade).slice(0, 10) : 'Não informada';
-                item.append(document.createTextNode(
-                    `ID: ${produto.id_produto} | Categoria: ${produto.categoria ?? 'Sem categoria'} | Nome: ${produto.nome} | Descrição: ${produto.descricao} | Preço: R$ ${Number(produto.preco).toFixed(2)} | Validade: ${validade} `
-                ));
+                const detalhe = `ID: ${produto.id_produto} | Categoria: ${produto.categoria ?? 'Sem categoria'} | ` +
+                    `Preço: R$ ${Number(produto.preco).toFixed(2)} | Validade: ${validade} | ${produto.descricao}`;
 
-                const editar = document.createElement('button');
-                editar.type = 'button';
-                editar.textContent = 'Editar';
-                editar.addEventListener('click', () => {
+                const editar = botaoAcao('Editar', 'secundario', () => {
                     idEdicao.value = produto.id_produto;
                     campoCategoria.value = produto.id_categoria ?? '';
                     campoNome.value = produto.nome;
@@ -158,11 +174,7 @@ if (listaProdutos) {
                     botaoCancelar.hidden = false;
                     campoNome.focus();
                 });
-
-                const excluir = document.createElement('button');
-                excluir.type = 'button';
-                excluir.textContent = 'Excluir';
-                excluir.addEventListener('click', async () => {
+                const excluir = botaoAcao('Excluir', 'perigo', async () => {
                     if (!confirm(`Excluir o produto "${produto.nome}"?`)) return;
                     try {
                         const r = await fetch(`/api/produtos/${produto.id_produto}`, { method: 'DELETE' });
@@ -173,8 +185,7 @@ if (listaProdutos) {
                         await carregarProdutos();
                     } catch (e) { mostrarMensagem(mensagem, e.message, true); }
                 });
-                item.append(document.createTextNode(' '), editar, document.createTextNode(' '), excluir);
-                listaProdutos.appendChild(item);
+                listaProdutos.appendChild(criarItem(produto.nome, detalhe, [editar, excluir]));
             });
             if (!produtos.length) listaProdutos.appendChild(itemVazio('Nenhum produto cadastrado.'));
         } catch (erro) {

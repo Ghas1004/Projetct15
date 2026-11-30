@@ -188,3 +188,32 @@ button.perigo:hover { background: #ffdcd8; }
 
 /* Tela única para gerenciamento de categorias. */
 .paginas { grid-template-columns: minmax(0, 680px); justify-content: center; }
+
+/* ===== Padrão compartilhado pelas páginas de categorias e produtos ===== */
+nav { margin: 0 0 1rem; }
+nav a { color: var(--toldo-a); font-weight: 600; }
+
+textarea,
+input[type="date"] {
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    color: var(--tinta);
+    background: #fff;
+    border: 1px solid #9fb0b8;
+    border-radius: var(--raio);
+}
+
+textarea { resize: vertical; }
+
+/* Campo com rótulo (usado no formulário de produtos) */
+.campo { flex: 1 1 100%; display: flex; flex-direction: column; gap: 0.3rem; }
+.campo label { font-weight: 600; }
+.campo input,
+.campo select,
+.campo textarea { flex: none; width: 100%; box-sizing: border-box; }
+
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button:disabled:hover { background: var(--destaque); }
+
+.lista small { color: var(--tinta-suave); }
